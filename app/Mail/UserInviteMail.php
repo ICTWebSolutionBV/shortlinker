@@ -20,7 +20,7 @@ class UserInviteMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'You\'ve been invited to ' . config('app.name'),
+            subject: 'You\'ve been invited to '.config('app.name'),
         );
     }
 

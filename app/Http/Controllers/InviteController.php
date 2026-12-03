@@ -23,6 +23,7 @@ class InviteController extends Controller
             Auth::logout();
             request()->session()->invalidate();
             request()->session()->regenerateToken();
+
             return redirect()->route('invite.show', ['token' => $token]);
         }
 
@@ -45,7 +46,7 @@ class InviteController extends Controller
         }
 
         // Token unknown → hard fail.
-        if (!$invite) {
+        if (! $invite) {
             return Inertia::render('Auth/InviteInvalid', ['reason' => 'not_found']);
         }
 
@@ -53,10 +54,10 @@ class InviteController extends Controller
         // never finished 2FA. In that case, send them to login — the
         // `2fa.required` middleware will force them into /two-factor/setup
         // after they authenticate, so they can finish enrollment.
-        if (!$invite->isValid()) {
+        if (! $invite->isValid()) {
             $existingUser = User::where('email', $invite->email)->first();
 
-            if ($existingUser && !$existingUser->hasTwoFactorEnabled()) {
+            if ($existingUser && ! $existingUser->hasTwoFactorEnabled()) {
                 return redirect()->route('login')
                     ->with('status', 'Please sign in with your password to finish setting up two-factor authentication.')
                     ->withInput(['email' => $invite->email]);
@@ -70,7 +71,7 @@ class InviteController extends Controller
         // Valid invite, guest → step 1. But if a User already exists for this
         // email with 2FA incomplete, funnel them through login (same reason).
         $existingUser = User::where('email', $invite->email)->first();
-        if ($existingUser && !$existingUser->hasTwoFactorEnabled()) {
+        if ($existingUser && ! $existingUser->hasTwoFactorEnabled()) {
             return redirect()->route('login')
                 ->with('status', 'An account already exists for this email. Sign in to finish setting up two-factor authentication.')
                 ->withInput(['email' => $invite->email]);
@@ -78,6 +79,7 @@ class InviteController extends Controller
         if ($existingUser) {
             // Fully onboarded user → invite is effectively consumed.
             UserInvite::where('email', $invite->email)->delete();
+
             return redirect()->route('login')
                 ->with('status', 'An account already exists for this email. Please sign in.')
                 ->withInput(['email' => $invite->email]);
@@ -102,7 +104,7 @@ class InviteController extends Controller
             return redirect()->route('invite.show', ['token' => $token]);
         }
 
-        if (!$invite || !$invite->isValid()) {
+        if (! $invite || ! $invite->isValid()) {
             return redirect()->route('login')->withErrors(['email' => 'This invite is no longer valid.']);
         }
 
@@ -115,13 +117,14 @@ class InviteController extends Controller
         if (User::where('email', $invite->email)->exists()) {
             // Clean up all pending invites for this email — the account already exists.
             UserInvite::where('email', $invite->email)->delete();
+
             return redirect()->route('login')->withErrors(['email' => 'An account with this email already exists.']);
         }
 
         $user = User::create([
             'first_name' => $validated['first_name'],
             'last_name' => $validated['last_name'] ?? null,
-            'name' => trim($validated['first_name'] . ' ' . ($validated['last_name'] ?? '')),
+            'name' => trim($validated['first_name'].' '.($validated['last_name'] ?? '')),
             'email' => $invite->email,
             'password' => Hash::make($validated['password']),
             'role' => $invite->role,

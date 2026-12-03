@@ -37,7 +37,7 @@ class TwoFactorEnrollmentController extends Controller
             throw ValidationException::withMessages(['code' => 'TOTP is already enabled.']);
         }
 
-        $google2fa = new Google2FA();
+        $google2fa = new Google2FA;
 
         $secret = $user->two_factor_secret ?: $google2fa->generateSecretKey();
         $user->forceFill(['two_factor_secret' => $secret])->save();
@@ -49,7 +49,7 @@ class TwoFactorEnrollmentController extends Controller
         );
 
         $builder = new Builder(
-            writer: new SvgWriter(),
+            writer: new SvgWriter,
             data: $otpauthUrl,
             size: 240,
             margin: 0,
@@ -71,15 +71,15 @@ class TwoFactorEnrollmentController extends Controller
             'code' => ['required', 'string', 'size:6'],
         ]);
 
-        if (!$user->two_factor_secret) {
+        if (! $user->two_factor_secret) {
             throw ValidationException::withMessages([
                 'code' => 'No pending TOTP setup found. Start again.',
             ]);
         }
 
-        $google2fa = new Google2FA();
+        $google2fa = new Google2FA;
 
-        if (!$google2fa->verifyKey($user->two_factor_secret, $data['code'], 1)) {
+        if (! $google2fa->verifyKey($user->two_factor_secret, $data['code'], 1)) {
             throw ValidationException::withMessages([
                 'code' => 'Invalid verification code.',
             ]);
@@ -87,7 +87,7 @@ class TwoFactorEnrollmentController extends Controller
 
         if (empty($user->two_factor_recovery_codes)) {
             $user->two_factor_recovery_codes = collect(range(1, 8))
-                ->map(fn () => Str::lower(Str::random(5)) . '-' . Str::lower(Str::random(5)))
+                ->map(fn () => Str::lower(Str::random(5)).'-'.Str::lower(Str::random(5)))
                 ->values()
                 ->all();
         }
@@ -109,5 +109,4 @@ class TwoFactorEnrollmentController extends Controller
 
         return back()->with('success', 'Email verification enabled.');
     }
-
 }

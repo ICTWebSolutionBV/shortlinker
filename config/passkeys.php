@@ -1,7 +1,7 @@
 <?php
 
-use App\Models\User;
 use App\Actions\ConfigureCeremonyStepManagerFactoryAction;
+use App\Models\User;
 use Spatie\LaravelPasskeys\Actions\FindPasskeyToAuthenticateAction;
 use Spatie\LaravelPasskeys\Actions\GeneratePasskeyAuthenticationOptionsAction;
 use Spatie\LaravelPasskeys\Actions\GeneratePasskeyRegisterOptionsAction;

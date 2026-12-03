@@ -20,14 +20,17 @@ class FeedbackController extends Controller
         ]);
 
         $recipient = config('mail.feedback_email');
-        if (!$recipient) {
+        if (! $recipient) {
             Log::warning('Feedback submitted but FEEDBACK_EMAIL is not configured.');
+
             return back()->with('error', 'Feedback inbox is not configured. Please contact an administrator.');
         }
 
         $attachments = [];
         foreach ((array) $request->file('screenshots', []) as $file) {
-            if (!$file || !$file->isValid()) continue;
+            if (! $file || ! $file->isValid()) {
+                continue;
+            }
             $attachments[] = [
                 'path' => $file->getRealPath(),
                 'name' => $file->getClientOriginalName() ?: 'screenshot.png',

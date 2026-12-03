@@ -16,7 +16,7 @@ class DashboardController extends Controller
         $user = $request->user();
         $now = CarbonImmutable::now();
 
-        $totalLinks  = ShortLink::where('user_id', $user->id)->count();
+        $totalLinks = ShortLink::where('user_id', $user->id)->count();
         $activeLinks = ShortLink::where('user_id', $user->id)->where('is_active', true)->count();
 
         $clicksToday = ShortLinkClick::whereHas('shortLink', fn ($q) => $q->where('user_id', $user->id))
@@ -48,12 +48,12 @@ class DashboardController extends Controller
             ->limit(5)
             ->get()
             ->map(fn ($l) => [
-                'id'           => $l->id,
-                'alias'        => $l->alias,
-                'title'        => $l->title,
+                'id' => $l->id,
+                'alias' => $l->alias,
+                'title' => $l->title,
                 'original_url' => $l->original_url,
                 'clicks_count' => $l->clicks_count,
-                'is_active'    => $l->is_active,
+                'is_active' => $l->is_active,
             ]);
 
         // Recent links
@@ -62,25 +62,25 @@ class DashboardController extends Controller
             ->limit(5)
             ->get()
             ->map(fn ($l) => [
-                'id'           => $l->id,
-                'alias'        => $l->alias,
-                'title'        => $l->title,
+                'id' => $l->id,
+                'alias' => $l->alias,
+                'title' => $l->title,
                 'original_url' => $l->original_url,
                 'clicks_count' => $l->clicks_count,
-                'created_at'   => $l->created_at->toISOString(),
+                'created_at' => $l->created_at->toISOString(),
             ]);
 
         return Inertia::render('Dashboard', [
             'stats' => [
-                'total_links'  => $totalLinks,
+                'total_links' => $totalLinks,
                 'active_links' => $activeLinks,
                 'clicks_today' => $clicksToday,
                 'clicks_month' => $clicksMonth,
             ],
-            'daily'       => $daily,
-            'topLinks'    => $topLinks,
+            'daily' => $daily,
+            'topLinks' => $topLinks,
             'recentLinks' => $recentLinks,
-            'appUrl'      => config('app.url'),
+            'appUrl' => config('app.url'),
         ]);
     }
 }

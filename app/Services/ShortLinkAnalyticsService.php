@@ -17,10 +17,10 @@ class ShortLinkAnalyticsService
         $base = ShortLinkClick::where('short_link_id', $link->id);
 
         $totals = [
-            'all_time'        => (clone $base)->count(),
-            'today'           => (clone $base)->where('clicked_at', '>=', $now->startOfDay())->count(),
-            'last_7_days'     => (clone $base)->where('clicked_at', '>=', $now->startOfDay()->subDays(6))->count(),
-            'last_30_days'    => (clone $base)->where('clicked_at', '>=', $now->startOfDay()->subDays(29))->count(),
+            'all_time' => (clone $base)->count(),
+            'today' => (clone $base)->where('clicked_at', '>=', $now->startOfDay())->count(),
+            'last_7_days' => (clone $base)->where('clicked_at', '>=', $now->startOfDay()->subDays(6))->count(),
+            'last_30_days' => (clone $base)->where('clicked_at', '>=', $now->startOfDay()->subDays(29))->count(),
             'unique_visitors' => (clone $base)->distinct('ip_address')->count('ip_address'),
         ];
 
@@ -48,7 +48,7 @@ class ShortLinkAnalyticsService
         for ($i = 0; $i < 24; $i++) {
             $bucket = $hourlySince->addHours($i)->format('Y-m-d H:00');
             $hourly[] = [
-                'hour'  => $hourlySince->addHours($i)->format('H:00'),
+                'hour' => $hourlySince->addHours($i)->format('H:00'),
                 'count' => (int) ($hourlyRaw[$bucket] ?? 0),
             ];
         }
@@ -68,8 +68,8 @@ class ShortLinkAnalyticsService
             $os[$parsed['os']] = ($os[$parsed['os']] ?? 0) + 1;
 
             $countryLabel = $c->country ?: 'Unknown';
-            $countryKey = ($c->country_code ?: '--') . '|' . $countryLabel;
-            if (!isset($countries[$countryKey])) {
+            $countryKey = ($c->country_code ?: '--').'|'.$countryLabel;
+            if (! isset($countries[$countryKey])) {
                 $countries[$countryKey] = ['label' => $countryLabel, 'code' => $c->country_code, 'count' => 0];
             }
             $countries[$countryKey]['count']++;
@@ -93,39 +93,42 @@ class ShortLinkAnalyticsService
             ->map(function (ShortLinkClick $c) {
                 $parsed = $this->parseUserAgent((string) $c->user_agent);
                 $location = $c->city && $c->country
-                    ? $c->city . ', ' . $c->country
+                    ? $c->city.', '.$c->country
                     : ($c->country ?: 'Unknown');
+
                 return [
-                    'id'           => $c->id,
-                    'clicked_at'   => $c->clicked_at?->toISOString(),
-                    'ip_masked'    => $this->maskIp((string) $c->ip_address),
-                    'browser'      => $parsed['browser'],
-                    'device'       => $parsed['device'],
-                    'os'           => $parsed['os'],
-                    'location'     => $location,
+                    'id' => $c->id,
+                    'clicked_at' => $c->clicked_at?->toISOString(),
+                    'ip_masked' => $this->maskIp((string) $c->ip_address),
+                    'browser' => $parsed['browser'],
+                    'device' => $parsed['device'],
+                    'os' => $parsed['os'],
+                    'location' => $location,
                     'country_code' => $c->country_code,
-                    'referer'      => $c->referer,
+                    'referer' => $c->referer,
                 ];
             })
             ->all();
 
         $topCountries = array_slice($countries, 0, 6);
         $otherCount = 0;
-        foreach (array_slice($countries, 6) as $c) $otherCount += $c['count'];
+        foreach (array_slice($countries, 6) as $c) {
+            $otherCount += $c['count'];
+        }
         if ($otherCount > 0) {
             $topCountries[] = ['label' => 'Other', 'code' => null, 'count' => $otherCount];
         }
 
         return [
-            'totals'    => $totals,
-            'daily'     => $daily,
-            'hourly'    => $hourly,
-            'browsers'  => $this->toBreakdown($browsers, 6),
-            'devices'   => $this->toBreakdown($devices, 6),
-            'os'        => $this->toBreakdown($os, 6),
+            'totals' => $totals,
+            'daily' => $daily,
+            'hourly' => $hourly,
+            'browsers' => $this->toBreakdown($browsers, 6),
+            'devices' => $this->toBreakdown($devices, 6),
+            'os' => $this->toBreakdown($os, 6),
             'countries' => $topCountries,
-            'referers'  => $this->toBreakdown($referers, 8),
-            'recent'    => $recent,
+            'referers' => $this->toBreakdown($referers, 8),
+            'recent' => $recent,
         ];
     }
 
@@ -137,29 +140,29 @@ class ShortLinkAnalyticsService
 
         $os = match (true) {
             preg_match('/iPhone|iPad|iPod/i', $ua) === 1 => 'iOS',
-            preg_match('/Android/i', $ua) === 1           => 'Android',
+            preg_match('/Android/i', $ua) === 1 => 'Android',
             preg_match('/Mac OS X|Macintosh/i', $ua) === 1 => 'macOS',
-            preg_match('/Windows/i', $ua) === 1            => 'Windows',
-            preg_match('/Linux/i', $ua) === 1              => 'Linux',
-            preg_match('/CrOS/i', $ua) === 1               => 'ChromeOS',
-            default                                         => 'Other',
+            preg_match('/Windows/i', $ua) === 1 => 'Windows',
+            preg_match('/Linux/i', $ua) === 1 => 'Linux',
+            preg_match('/CrOS/i', $ua) === 1 => 'ChromeOS',
+            default => 'Other',
         };
 
         $browser = match (true) {
-            preg_match('/Edg\//i', $ua) === 1           => 'Edge',
-            preg_match('/OPR\/|Opera/i', $ua) === 1     => 'Opera',
-            preg_match('/Firefox|FxiOS/i', $ua) === 1   => 'Firefox',
-            preg_match('/Chrome|CriOS/i', $ua) === 1    => 'Chrome',
-            preg_match('/Safari/i', $ua) === 1           => 'Safari',
+            preg_match('/Edg\//i', $ua) === 1 => 'Edge',
+            preg_match('/OPR\/|Opera/i', $ua) === 1 => 'Opera',
+            preg_match('/Firefox|FxiOS/i', $ua) === 1 => 'Firefox',
+            preg_match('/Chrome|CriOS/i', $ua) === 1 => 'Chrome',
+            preg_match('/Safari/i', $ua) === 1 => 'Safari',
             preg_match('/bot|spider|crawl/i', $ua) === 1 => 'Bot',
-            default                                       => 'Other',
+            default => 'Other',
         };
 
         $device = match (true) {
-            preg_match('/iPad|Tablet/i', $ua) === 1              => 'Tablet',
+            preg_match('/iPad|Tablet/i', $ua) === 1 => 'Tablet',
             preg_match('/Mobile|iPhone|Android.*Mobile/i', $ua) === 1 => 'Mobile',
-            preg_match('/Android/i', $ua) === 1                   => 'Mobile',
-            default                                                => 'Desktop',
+            preg_match('/Android/i', $ua) === 1 => 'Mobile',
+            default => 'Desktop',
         };
 
         return compact('browser', 'device', 'os');
@@ -180,18 +183,25 @@ class ShortLinkAnalyticsService
         if ($other > 0) {
             $items[] = ['label' => 'Other', 'count' => $other];
         }
+
         return $items;
     }
 
     private function maskIp(string $ip): string
     {
-        if ($ip === '') return 'unknown';
+        if ($ip === '') {
+            return 'unknown';
+        }
         if (str_contains($ip, ':')) {
             $parts = explode(':', $ip);
-            return implode(':', array_slice($parts, 0, 3)) . '::';
+
+            return implode(':', array_slice($parts, 0, 3)).'::';
         }
         $parts = explode('.', $ip);
-        if (count($parts) !== 4) return $ip;
-        return $parts[0] . '.' . $parts[1] . '.' . $parts[2] . '.x';
+        if (count($parts) !== 4) {
+            return $ip;
+        }
+
+        return $parts[0].'.'.$parts[1].'.'.$parts[2].'.x';
     }
 }

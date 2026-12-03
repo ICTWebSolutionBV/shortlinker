@@ -15,8 +15,10 @@ class ChangelogController extends Controller
                 if (preg_match('~/docs/screenshots/([^/]+)$~', $img['src'], $m)) {
                     $img['src'] = route('changelog.image', ['file' => $m[1]]);
                 }
+
                 return $img;
             }, $v['images'] ?? []);
+
             return $v;
         }, $service->all());
 
@@ -29,8 +31,9 @@ class ChangelogController extends Controller
     public function image(string $file): BinaryFileResponse
     {
         abort_unless(preg_match('/^[a-z0-9_\-]+\.(png|jpg|jpeg|gif|webp)$/i', $file), 404);
-        $path = base_path('docs/screenshots/' . $file);
+        $path = base_path('docs/screenshots/'.$file);
         abort_unless(is_file($path), 404);
+
         return response()->file($path, [
             'Cache-Control' => 'public, max-age=86400',
         ]);

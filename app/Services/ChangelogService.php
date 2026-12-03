@@ -26,7 +26,9 @@ class ChangelogService
     public function all(): array
     {
         $path = base_path('CHANGELOG.md');
-        if (!is_file($path)) return [];
+        if (! is_file($path)) {
+            return [];
+        }
 
         $lines = file($path, FILE_IGNORE_NEW_LINES);
         $versions = [];
@@ -40,6 +42,7 @@ class ChangelogService
                 if (strtolower($version) === 'unreleased') {
                     $vi = -1;
                     $si = -1;
+
                     continue;
                 }
                 $versions[] = [
@@ -50,10 +53,13 @@ class ChangelogService
                 ];
                 $vi = count($versions) - 1;
                 $si = -1;
+
                 continue;
             }
 
-            if ($vi < 0) continue;
+            if ($vi < 0) {
+                continue;
+            }
 
             // Section header: "### Added"
             if (preg_match('/^###\s+(.+)$/', $line, $m)) {
@@ -62,22 +68,25 @@ class ChangelogService
                     'items' => [],
                 ];
                 $si = count($versions[$vi]['sections']) - 1;
+
                 continue;
             }
 
             // List item: "- something"
             if (preg_match('/^-\s+(.+)$/', $line, $m) && $si >= 0) {
                 $versions[$vi]['sections'][$si]['items'][] = trim($m[1]);
+
                 continue;
             }
 
             // Continuation of a list item (indented)
             if (preg_match('/^\s{2,}(.+)$/', $line, $m) && $si >= 0) {
                 $items = &$versions[$vi]['sections'][$si]['items'];
-                if (!empty($items)) {
-                    $items[count($items) - 1] .= ' ' . trim($m[1]);
+                if (! empty($items)) {
+                    $items[count($items) - 1] .= ' '.trim($m[1]);
                 }
                 unset($items);
+
                 continue;
             }
         }

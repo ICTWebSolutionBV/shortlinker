@@ -16,7 +16,7 @@ use Spatie\LaravelPasskeys\Models\Concerns\InteractsWithPasskeys;
 class User extends Authenticatable implements HasPasskeys
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, InteractsWithPasskeys;
+    use HasFactory, InteractsWithPasskeys, Notifiable;
 
     protected function casts(): array
     {
@@ -52,7 +52,7 @@ class User extends Authenticatable implements HasPasskeys
 
     public function hasTotpEnabled(): bool
     {
-        return !is_null($this->two_factor_secret) && !is_null($this->two_factor_confirmed_at);
+        return ! is_null($this->two_factor_secret) && ! is_null($this->two_factor_confirmed_at);
     }
 
     public function hasEmailOtpEnabled(): bool

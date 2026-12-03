@@ -1,12 +1,11 @@
 <?php
 
+use App\Http\Controllers\Admin\ShortLinkStatsController as AdminShortLinkStatsController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasskeyLoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\TwoFactorChallengeController;
-use App\Http\Controllers\TwoFactorEnrollmentController;
-use App\Http\Controllers\Admin\UserController as AdminUserController;
-use App\Http\Controllers\Admin\ShortLinkStatsController as AdminShortLinkStatsController;
 use App\Http\Controllers\ChangelogController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FeedbackController;
@@ -14,6 +13,7 @@ use App\Http\Controllers\InviteController;
 use App\Http\Controllers\PasskeyController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ShortLinkController;
+use App\Http\Controllers\TwoFactorEnrollmentController;
 use App\Http\Controllers\TwoFactorSetupController;
 use Illuminate\Support\Facades\Route;
 
