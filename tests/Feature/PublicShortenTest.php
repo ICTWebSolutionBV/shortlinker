@@ -13,8 +13,8 @@ class PublicShortenTest extends TestCase
     {
         $response = $this->post('/shorten', [
             'original_url' => 'https://example.com/some/long/path',
-            'expires_in'   => '14d',
-            'is_burn'      => false,
+            'expires_in' => '14d',
+            'is_burn' => false,
         ]);
 
         $response->assertRedirect();

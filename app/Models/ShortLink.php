@@ -52,6 +52,6 @@ class ShortLink extends Model
 
     public function isAvailable(): bool
     {
-        return $this->is_active && !$this->isExpired();
+        return $this->is_active && ! $this->isExpired();
     }
 }

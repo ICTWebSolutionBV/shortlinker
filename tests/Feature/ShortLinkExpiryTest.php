@@ -23,8 +23,8 @@ class ShortLinkExpiryTest extends TestCase
 
         $this->actingAs($user)->post('/links', [
             'original_url' => 'https://example.com',
-            'expires_in'   => 'custom',
-            'expires_at'   => '2099-07-01T12:00',
+            'expires_in' => 'custom',
+            'expires_at' => '2099-07-01T12:00',
         ])->assertSessionHasNoErrors()->assertRedirect();
 
         // 12:00 CEST is 10:00 UTC.
@@ -37,8 +37,8 @@ class ShortLinkExpiryTest extends TestCase
 
         $this->actingAs($user)->post('/links', [
             'original_url' => 'https://example.com',
-            'expires_in'   => 'custom',
-            'expires_at'   => null,
+            'expires_in' => 'custom',
+            'expires_at' => null,
         ])->assertSessionHasErrors('expires_at');
 
         $this->assertSame(0, ShortLink::count());
@@ -50,8 +50,8 @@ class ShortLinkExpiryTest extends TestCase
 
         $this->actingAs($user)->post('/links', [
             'original_url' => 'https://example.com',
-            'expires_in'   => 'custom',
-            'expires_at'   => '2020-01-01T12:00',
+            'expires_in' => 'custom',
+            'expires_at' => '2020-01-01T12:00',
         ])->assertSessionHasErrors('expires_at');
     }
 
@@ -59,21 +59,21 @@ class ShortLinkExpiryTest extends TestCase
     {
         $user = User::factory()->create(['timezone' => 'UTC']);
         $link = ShortLink::create([
-            'user_id'      => $user->id,
-            'alias'        => 'abcde',
+            'user_id' => $user->id,
+            'alias' => 'abcde',
             'original_url' => 'https://example.com',
-            'expires_at'   => now()->addDays(14),
+            'expires_at' => now()->addDays(14),
         ]);
         $expiresAt = now()->addMonth()->startOfMinute();
 
         $this->actingAs($user)->put("/links/{$link->id}", [
             'original_url' => 'https://example.com',
-            'alias'        => 'abcde',
-            'is_active'    => true,
-            'is_burn'      => false,
-            'is_tracking'  => true,
-            'expires_in'   => 'custom',
-            'expires_at'   => $expiresAt->format('Y-m-d\TH:i'),
+            'alias' => 'abcde',
+            'is_active' => true,
+            'is_burn' => false,
+            'is_tracking' => true,
+            'expires_in' => 'custom',
+            'expires_at' => $expiresAt->format('Y-m-d\TH:i'),
         ])->assertSessionHasNoErrors()->assertRedirect();
 
         $this->assertTrue($link->fresh()->expires_at->equalTo($expiresAt));

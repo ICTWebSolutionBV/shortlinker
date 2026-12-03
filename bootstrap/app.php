@@ -1,6 +1,9 @@
 <?php
 
+use App\Http\Middleware\AdminMiddleware;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\RequireTwoFactorSetup;
+use App\Http\Middleware\SuperAdminMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -17,9 +20,9 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->alias([
-            'admin' => \App\Http\Middleware\AdminMiddleware::class,
-            'super_admin' => \App\Http\Middleware\SuperAdminMiddleware::class,
-            '2fa.required' => \App\Http\Middleware\RequireTwoFactorSetup::class,
+            'admin' => AdminMiddleware::class,
+            'super_admin' => SuperAdminMiddleware::class,
+            '2fa.required' => RequireTwoFactorSetup::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

@@ -76,13 +76,13 @@ class UserController extends Controller
             'last_name' => ['nullable', 'string', 'max:100'],
             'email' => ['required', 'email', 'unique:users'],
             'password' => ['required', Password::defaults(), 'confirmed'],
-            'role' => ['required', 'in:' . implode(',', $this->assignableRoles($request))],
+            'role' => ['required', 'in:'.implode(',', $this->assignableRoles($request))],
         ]);
 
         User::create([
             'first_name' => $data['first_name'],
             'last_name' => $data['last_name'] ?? null,
-            'name' => trim($data['first_name'] . ' ' . ($data['last_name'] ?? '')),
+            'name' => trim($data['first_name'].' '.($data['last_name'] ?? '')),
             'email' => $data['email'],
             'password' => Hash::make($data['password']),
             'role' => $data['role'],
@@ -110,21 +110,21 @@ class UserController extends Controller
         $assignable = $this->assignableRoles($request);
 
         // Prevent regular admins from demoting an existing super admin.
-        if ($user->isSuperAdmin() && !in_array('super_admin', $assignable, true)) {
+        if ($user->isSuperAdmin() && ! in_array('super_admin', $assignable, true)) {
             $assignable[] = 'super_admin';
         }
 
         $data = $request->validate([
             'first_name' => ['required', 'string', 'max:100'],
             'last_name' => ['nullable', 'string', 'max:100'],
-            'email' => ['required', 'email', 'unique:users,email,' . $user->id],
-            'role' => ['required', 'in:' . implode(',', $assignable)],
+            'email' => ['required', 'email', 'unique:users,email,'.$user->id],
+            'role' => ['required', 'in:'.implode(',', $assignable)],
         ]);
 
         $user->update([
             'first_name' => $data['first_name'],
             'last_name' => $data['last_name'] ?? null,
-            'name' => trim($data['first_name'] . ' ' . ($data['last_name'] ?? '')),
+            'name' => trim($data['first_name'].' '.($data['last_name'] ?? '')),
             'email' => $data['email'],
             'role' => $data['role'],
         ]);
@@ -138,7 +138,7 @@ class UserController extends Controller
             return back()->with('error', 'You cannot delete your own account.');
         }
 
-        if ($user->isSuperAdmin() && !$request->user()->isSuperAdmin()) {
+        if ($user->isSuperAdmin() && ! $request->user()->isSuperAdmin()) {
             return back()->with('error', 'Only a super admin can delete a super admin.');
         }
 
@@ -153,7 +153,7 @@ class UserController extends Controller
             'email' => ['required', 'email'],
             'first_name' => ['nullable', 'string', 'max:100'],
             'last_name' => ['nullable', 'string', 'max:100'],
-            'role' => ['required', 'in:' . implode(',', $this->assignableRoles($request))],
+            'role' => ['required', 'in:'.implode(',', $this->assignableRoles($request))],
             'expires_hours' => ['required', 'integer', 'min:1', 'max:720'],
         ]);
 
@@ -210,7 +210,7 @@ class UserController extends Controller
             return back()->with('success', "Password reset email sent to {$user->email}.");
         }
 
-        return back()->with('error', 'Could not send password reset email: ' . __($status));
+        return back()->with('error', 'Could not send password reset email: '.__($status));
     }
 
     public function resetTwoFactor(User $user, Request $request)

@@ -36,7 +36,7 @@ class ProfileController extends Controller
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'unique:users,email,' . $request->user()->id],
+            'email' => ['required', 'email', 'unique:users,email,'.$request->user()->id],
         ]);
 
         $request->user()->update($data);
@@ -51,7 +51,7 @@ class ProfileController extends Controller
             'password' => ['required', Password::defaults(), 'confirmed'],
         ]);
 
-        if (!Hash::check($data['current_password'], $request->user()->password)) {
+        if (! Hash::check($data['current_password'], $request->user()->password)) {
             throw ValidationException::withMessages([
                 'current_password' => 'The current password is incorrect.',
             ]);

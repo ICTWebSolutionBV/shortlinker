@@ -32,7 +32,7 @@ class PasskeyController extends Controller
                 $request->input('passkey'),
                 $request->input('options'),
                 $request->getHost(),
-                ['name' => $request->input('name', 'Passkey ' . now()->format('Y-m-d H:i'))],
+                ['name' => $request->input('name', 'Passkey '.now()->format('Y-m-d H:i'))],
             );
 
             return back()->with('success', 'Passkey registered successfully.');

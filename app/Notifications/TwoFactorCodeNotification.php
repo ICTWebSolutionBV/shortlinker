@@ -10,9 +10,7 @@ class TwoFactorCodeNotification extends Notification
 {
     use Queueable;
 
-    public function __construct(public string $code)
-    {
-    }
+    public function __construct(public string $code) {}
 
     public function via($notifiable): array
     {

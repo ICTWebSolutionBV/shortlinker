@@ -26,7 +26,7 @@ class LoginController extends Controller
 
         $user = User::where('email', $credentials['email'])->first();
 
-        if (!$user || !Hash::check($credentials['password'], $user->password)) {
+        if (! $user || ! Hash::check($credentials['password'], $user->password)) {
             return back()->withErrors([
                 'email' => 'The provided credentials do not match our records.',
             ])->onlyInput('email');
@@ -40,6 +40,7 @@ class LoginController extends Controller
         if (config('auth.two_factor_enabled', true) && $user->hasTwoFactorEnabled()) {
             $request->session()->put('2fa:user:id', $user->id);
             $request->session()->put('2fa:remember', $request->boolean('remember'));
+
             return redirect()->route('two-factor.challenge');
         }
 
@@ -54,6 +55,7 @@ class LoginController extends Controller
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
         return redirect()->route('login');
     }
 }

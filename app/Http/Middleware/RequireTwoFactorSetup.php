@@ -26,12 +26,12 @@ class RequireTwoFactorSetup
     {
         $user = $request->user();
 
-        if (!$user || $user->hasTwoFactorEnabled()) {
+        if (! $user || $user->hasTwoFactorEnabled()) {
             return $next($request);
         }
 
         // Globally disabled (e.g. local dev) — don't force users through setup.
-        if (!config('auth.two_factor_enabled', true)) {
+        if (! config('auth.two_factor_enabled', true)) {
             return $next($request);
         }
 
@@ -45,6 +45,7 @@ class RequireTwoFactorSetup
             if ($request->isMethod('GET')) {
                 return redirect()->route('two-factor.setup');
             }
+
             return back()->withErrors([
                 'two_factor' => 'You must set up two-factor authentication before continuing.',
             ]);

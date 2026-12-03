@@ -19,7 +19,7 @@ class TwoFactorChallengeController extends Controller
     {
         $userId = $request->session()->get('2fa:user:id');
 
-        if (!$userId) {
+        if (! $userId) {
             return redirect()->route('login');
         }
 
@@ -39,13 +39,13 @@ class TwoFactorChallengeController extends Controller
     {
         $userId = $request->session()->get('2fa:user:id');
 
-        if (!$userId) {
+        if (! $userId) {
             return redirect()->route('login');
         }
 
         $user = User::findOrFail($userId);
 
-        if (!$user->hasEmailOtpEnabled()) {
+        if (! $user->hasEmailOtpEnabled()) {
             throw ValidationException::withMessages([
                 'code' => 'Email OTP is not enabled for this account.',
             ]);
@@ -71,7 +71,7 @@ class TwoFactorChallengeController extends Controller
     {
         $userId = $request->session()->get('2fa:user:id');
 
-        if (!$userId) {
+        if (! $userId) {
             return redirect()->route('login');
         }
 
@@ -88,7 +88,7 @@ class TwoFactorChallengeController extends Controller
             'recovery' => $this->verifyRecovery($user, $data['code']),
         };
 
-        if (!$ok) {
+        if (! $ok) {
             throw ValidationException::withMessages([
                 'code' => 'The provided code is invalid or has expired.',
             ]);
@@ -105,18 +105,18 @@ class TwoFactorChallengeController extends Controller
 
     protected function verifyTotp(User $user, string $code): bool
     {
-        if (!$user->hasTotpEnabled()) {
+        if (! $user->hasTotpEnabled()) {
             return false;
         }
 
-        $google2fa = new Google2FA();
+        $google2fa = new Google2FA;
 
         return (bool) $google2fa->verifyKey($user->two_factor_secret, $code, 1);
     }
 
     protected function verifyEmail(User $user, string $code): bool
     {
-        if (!$user->hasEmailOtpEnabled()) {
+        if (! $user->hasEmailOtpEnabled()) {
             return false;
         }
 
@@ -127,7 +127,7 @@ class TwoFactorChallengeController extends Controller
             ->where('expires_at', '>', now())
             ->first();
 
-        if (!$token) {
+        if (! $token) {
             return false;
         }
 
@@ -147,6 +147,7 @@ class TwoFactorChallengeController extends Controller
                 unset($codes[$idx]);
                 $user->two_factor_recovery_codes = array_values($codes);
                 $user->save();
+
                 return true;
             }
         }
@@ -157,13 +158,15 @@ class TwoFactorChallengeController extends Controller
     protected function maskEmail(string $email): string
     {
         [$local, $domain] = explode('@', $email);
-        $maskedLocal = Str::limit($local, 2, '') . str_repeat('*', max(0, strlen($local) - 2));
-        return $maskedLocal . '@' . $domain;
+        $maskedLocal = Str::limit($local, 2, '').str_repeat('*', max(0, strlen($local) - 2));
+
+        return $maskedLocal.'@'.$domain;
     }
 
     public function cancel(Request $request)
     {
         $request->session()->forget(['2fa:user:id', '2fa:remember']);
+
         return redirect()->route('login');
     }
 }

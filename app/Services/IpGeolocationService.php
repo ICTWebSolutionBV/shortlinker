@@ -14,7 +14,9 @@ use Illuminate\Support\Facades\Log;
 class IpGeolocationService
 {
     private const ENDPOINT = 'http://ip-api.com/json/';
+
     private const TIMEOUT_SECONDS = 2;
+
     private const CACHE_TTL_SECONDS = 86400; // 24h
 
     /**
@@ -24,23 +26,27 @@ class IpGeolocationService
     {
         $blank = ['country' => null, 'country_code' => null, 'region' => null, 'city' => null];
 
-        if (!$ip || $this->isPrivate($ip)) {
+        if (! $ip || $this->isPrivate($ip)) {
             return $blank;
         }
 
-        $cacheKey = 'geoip:' . $ip;
+        $cacheKey = 'geoip:'.$ip;
 
         return Cache::remember($cacheKey, self::CACHE_TTL_SECONDS, function () use ($ip, $blank) {
             try {
                 $res = Http::timeout(self::TIMEOUT_SECONDS)
-                    ->get(self::ENDPOINT . urlencode($ip), [
+                    ->get(self::ENDPOINT.urlencode($ip), [
                         'fields' => 'status,country,countryCode,regionName,city',
                     ]);
 
-                if (!$res->successful()) return $blank;
+                if (! $res->successful()) {
+                    return $blank;
+                }
 
                 $json = $res->json();
-                if (($json['status'] ?? null) !== 'success') return $blank;
+                if (($json['status'] ?? null) !== 'success') {
+                    return $blank;
+                }
 
                 return [
                     'country' => $json['country'] ?? null,
@@ -50,6 +56,7 @@ class IpGeolocationService
                 ];
             } catch (\Throwable $e) {
                 Log::warning('IP geolocation failed', ['ip' => $ip, 'error' => $e->getMessage()]);
+
                 return $blank;
             }
         });
@@ -57,6 +64,6 @@ class IpGeolocationService
 
     private function isPrivate(string $ip): bool
     {
-        return !filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE);
+        return ! filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE);
     }
 }

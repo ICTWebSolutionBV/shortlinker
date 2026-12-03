@@ -9,7 +9,7 @@ class SuperAdminMiddleware
 {
     public function handle(Request $request, Closure $next)
     {
-        if (!$request->user()?->isSuperAdmin()) {
+        if (! $request->user()?->isSuperAdmin()) {
             abort(403, 'Super admin access required.');
         }
 

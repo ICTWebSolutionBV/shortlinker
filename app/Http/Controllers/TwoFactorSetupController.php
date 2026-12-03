@@ -18,10 +18,10 @@ class TwoFactorSetupController extends Controller
     {
         $user = $request->user();
 
-        $google2fa = new Google2FA();
+        $google2fa = new Google2FA;
 
         // Generate a new secret only if none exists or not yet confirmed
-        if (!$user->two_factor_secret || $user->hasTotpEnabled()) {
+        if (! $user->two_factor_secret || $user->hasTotpEnabled()) {
             if ($user->hasTotpEnabled()) {
                 throw ValidationException::withMessages([
                     'totp' => 'TOTP is already enabled. Disable it first.',
@@ -37,7 +37,7 @@ class TwoFactorSetupController extends Controller
         $otpauthUrl = $google2fa->getQRCodeUrl($appName, $user->email, $secret);
 
         $builder = new Builder(
-            writer: new SvgWriter(),
+            writer: new SvgWriter,
             data: $otpauthUrl,
             size: 240,
             margin: 0,
@@ -59,15 +59,15 @@ class TwoFactorSetupController extends Controller
             'code' => ['required', 'string', 'size:6'],
         ]);
 
-        if (!$user->two_factor_secret) {
+        if (! $user->two_factor_secret) {
             throw ValidationException::withMessages([
                 'code' => 'No pending TOTP setup found. Start again.',
             ]);
         }
 
-        $google2fa = new Google2FA();
+        $google2fa = new Google2FA;
 
-        if (!$google2fa->verifyKey($user->two_factor_secret, $data['code'], 1)) {
+        if (! $google2fa->verifyKey($user->two_factor_secret, $data['code'], 1)) {
             throw ValidationException::withMessages([
                 'code' => 'Invalid verification code.',
             ]);
@@ -95,7 +95,7 @@ class TwoFactorSetupController extends Controller
             'password' => ['required'],
         ]);
 
-        if (!Hash::check($request->input('password'), $user->password)) {
+        if (! Hash::check($request->input('password'), $user->password)) {
             throw ValidationException::withMessages([
                 'password' => 'The password is incorrect.',
             ]);
@@ -114,7 +114,7 @@ class TwoFactorSetupController extends Controller
     {
         $user = $request->user();
 
-        if (!$user->hasTotpEnabled()) {
+        if (! $user->hasTotpEnabled()) {
             throw ValidationException::withMessages([
                 'codes' => 'TOTP is not enabled.',
             ]);
@@ -144,7 +144,7 @@ class TwoFactorSetupController extends Controller
             'password' => ['required'],
         ]);
 
-        if (!Hash::check($request->input('password'), $request->user()->password)) {
+        if (! Hash::check($request->input('password'), $request->user()->password)) {
             throw ValidationException::withMessages([
                 'password' => 'The password is incorrect.',
             ]);
@@ -159,7 +159,7 @@ class TwoFactorSetupController extends Controller
     protected function generateRecoveryCodes(): array
     {
         return collect(range(1, 8))
-            ->map(fn () => Str::lower(Str::random(5)) . '-' . Str::lower(Str::random(5)))
+            ->map(fn () => Str::lower(Str::random(5)).'-'.Str::lower(Str::random(5)))
             ->values()
             ->all();
     }

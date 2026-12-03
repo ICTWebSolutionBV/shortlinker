@@ -16,14 +16,16 @@ class PromoteUser extends Command
         $email = $this->argument('email');
         $role = $this->argument('role');
 
-        if (!in_array($role, ['user', 'admin', 'super_admin'], true)) {
+        if (! in_array($role, ['user', 'admin', 'super_admin'], true)) {
             $this->error('Role must be one of: user, admin, super_admin');
+
             return self::INVALID;
         }
 
         $user = User::where('email', $email)->first();
-        if (!$user) {
+        if (! $user) {
             $this->error("No user found with email: {$email}");
+
             return self::FAILURE;
         }
 
